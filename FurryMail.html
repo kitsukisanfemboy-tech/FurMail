@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FurMail • Bezpieczna skrzynka futrzaków</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: linear-gradient(135deg, #0f0820, #1a1338);
+        color: #e8deff;
+        min-height: 100vh;
+        margin: 0;
+        transition: background 0.6s ease;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    /* ── GLOBALNE ── */
+    .paw {
+        position: absolute;
+        font-size: 180px;
+        opacity: 0.035;
+        pointer-events: none;
+        z-index: -1;
+        user-select: none;
+    }
+    .paw1 { bottom: 6%; left: 3%; transform: rotate(-28deg); }
+    .paw2 { top: 8%; right: 4%; transform: rotate(42deg); }
+
+    /* ── EKRAN LOGOWANIA / REJESTRACJI ── */
+    .auth-screen {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .auth-container {
+        background: rgba(25,18,45,0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(160,120,255,0.3);
+        border-radius: 24px;
+        padding: 48px 36px;
+        width: 100%;
+        max-width: 460px;
+        box-shadow: 0 30px 90px rgba(0,0,0,0.7);
+    }
+    .logo {
+        font-size: 4.2rem;
+        font-weight: 900;
+        text-align: center;
+        background: linear-gradient(90deg, #c084fc, #a78bfa, #60a5fa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 8px;
+        letter-spacing: -2px;
+    }
+    .tagline {
+        text-align: center;
+        color: #b39dff;
+        margin-bottom: 36px;
+        font-size: 1.2rem;
+        font-weight: 500;
+    }
+    h1 {
+        text-align: center;
+        margin-bottom: 32px;
+        font-size: 1.85rem;
+        color: #e0d4ff;
+    }
+    .form-group {
+        margin-bottom: 24px;
+        position: relative;
+    }
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 0.97rem;
+        color: #d0c0ff;
+        font-weight: 500;
+    }
+    input, textarea {
+        width: 100%;
+        padding: 14px 18px;
+        border: 1px solid #6b5b9c;
+        border-radius: 14px;
+        background: rgba(40,30,70,0.7);
+        color: #fff;
+        font-size: 1.06rem;
+        transition: all 0.2s;
+    }
+    input:focus, textarea:focus {
+        outline: none;
+        border-color: #b080ff;
+        box-shadow: 0 0 0 4px rgba(176,128,255,0.25);
+    }
+    .password-wrapper {
+        position: relative;
+    }
+    .toggle-view {
+        position: absolute;
+        right: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #b39dff;
+        font-size: 1.45rem;
+        cursor: pointer;
+        padding: 4px;
+    }
+    .btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(to right, #8b5cf6, #6d28d9);
+        color: white;
+        border: none;
+        border-radius: 14px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(139,92,246,0.3);
+    }
+    .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(139,92,246,0.5);
+    }
+    .links {
+        margin-top: 32px;
+        text-align: center;
+        font-size: 0.97rem;
+    }
+    .links a {
+        color: #c4b5fd;
+        text-decoration: none;
+        margin: 0 16px;
+        transition: color 0.2s;
+    }
+    .links a:hover {
+        color: #fff;
+        text-decoration: underline;
+    }
+
+    /* ── GŁÓWNA APLIKACJA ── */
+    .app-wrapper {
+        display: none;
+        flex: 1;
+        flex-direction: row;
+        height: 100vh;
+        width: 100%;
+    }
+    .sidebar {
+        width: 280px;
+        background: rgba(30,22,55,0.96);
+        backdrop-filter: blur(12px);
+        border-right: 1px solid rgba(160,120,255,0.22);
+        padding: 28px 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        box-shadow: 2px 0 20px rgba(0,0,0,0.4);
+    }
+    .compose-btn {
+        background: linear-gradient(to right, #8b5cf6, #6d28d9);
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 1.05rem;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.25s;
+        box-shadow: 0 6px 20px rgba(139,92,246,0.4);
+    }
+    .compose-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 32px rgba(139,92,246,0.55);
+    }
+    .folder-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        flex: 1;
+    }
+    .folder-item {
+        padding: 14px 20px;
+        margin: 6px 0;
+        border-radius: 12px;
+        cursor: pointer;
+        color: #d0c0ff;
+        transition: all 0.2s;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .folder-item.active, .folder-item:hover {
+        background: rgba(100,80,160,0.65);
+        color: white;
+        transform: translateX(4px);
+    }
+    .admin-section {
+        margin-top: auto;
+        padding-top: 20px;
+        border-top: 1px solid rgba(160,120,255,0.18);
+    }
+    .main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 32px;
+        border-bottom: 1px solid rgba(74,59,124,0.6);
+        background: rgba(25,18,45,0.6);
+        backdrop-filter: blur(8px);
+        gap: 16px;
+    }
+    .welcome {
+        font-size: 1.4rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .search-box {
+        flex: 1;
+        max-width: 460px;
+    }
+    .search-box input {
+        width: 100%;
+        padding: 12px 20px 12px 48px;
+        border-radius: 9999px;
+        background: rgba(40,30,70,0.75);
+        border: 1px solid #6b5b9c;
+        color: white;
+        font-size: 1rem;
+    }
+    .search-box input:focus {
+        border-color: #b080ff;
+        box-shadow: 0 0 0 4px rgba(176,128,255,0.2);
+    }
+    .logout-btn {
+        background: #6b21a8;
+        padding: 10px 22px;
+        border-radius: 9999px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        border: none;
+        color: white;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    .logout-btn:hover {
+        background: #8b2fc6;
+    }
+    .content-area {
+        flex: 1;
+        padding: 28px 32px;
+        overflow-y: auto;
+        position: relative;
+    }
+    .compose-form {
+        display: none;
+        background: rgba(40,30,70,0.75);
+        padding: 28px;
+        border-radius: 18px;
+        margin-bottom: 32px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        border: 1px solid rgba(160,120,255,0.2);
+    }
+    .message-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .message-item {
+        background: rgba(40,30,70,0.62);
+        padding: 18px 22px;
+        margin-bottom: 12px;
+        border-radius: 16px;
+        position: relative;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        border: 1px solid transparent;
+    }
+    .message-item:hover {
+        background: rgba(70,55,120,0.85);
+        transform: translateY(-2px);
+        border-color: rgba(176,128,255,0.3);
+    }
+    .message-item.unread {
+        font-weight: 600;
+        background: rgba(60,45,110,0.75);
+    }
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .message-sender {
+        font-weight: 700;
+        color: #c084fc;
+        font-size: 1.05rem;
+    }
+    .star-icon {
+        font-size: 1.45rem;
+        cursor: pointer;
+        color: #ffd700;
+        transition: all 0.2s;
+        padding: 2px 6px;
+        border-radius: 50%;
+    }
+    .star-icon:hover {
+        transform: scale(1.25);
+    }
+    .message-subject {
+        margin: 4px 0 2px;
+        font-size: 1.05rem;
+    }
+    .message-preview {
+        font-size: 0.94rem;
+        color: #b8a8ff;
+        opacity: 0.9;
+        line-height: 1.35;
+    }
+    .message-meta {
+        font-size: 0.82rem;
+        color: #a38cff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .delete-icon {
+        position: absolute;
+        right: 22px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.45rem;
+        color: #e05d5d;
+        cursor: pointer;
+        opacity: 0.75;
+        transition: all 0.2s;
+    }
+    .delete-icon:hover {
+        opacity: 1;
+        color: #ff3333;
+        transform: translateY(-50%) scale(1.2);
+    }
+    .empty-state {
+        text-align: center;
+        color: #b39dff;
+        padding: 120px 40px;
+        font-size: 1.35rem;
+        position: relative;
+    }
+    .empty-state .big-paw {
+        font-size: 220px;
+        opacity: 0.04;
+        position: absolute;
+        bottom: -40px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    /* ── MODAL WIADOMOŚCI ── */
+    #messageModal {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(10,8,25,0.92);
+        backdrop-filter: blur(12px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+    .modal-content {
+        background: rgba(30,22,55,0.98);
+        border: 1px solid #a078ff;
+        border-radius: 20px;
+        width: 92%;
+        max-width: 780px;
+        max-height: 92vh;
+        overflow: hidden;
+        box-shadow: 0 30px 100px rgba(0,0,0,0.75);
+        display: flex;
+        flex-direction: column;
+    }
+    .modal-header {
+        padding: 20px 28px;
+        border-bottom: 1px solid rgba(160,120,255,0.25);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+    .modal-from {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #c084fc;
+    }
+    .modal-subject {
+        font-size: 1.25rem;
+        margin: 6px 0 4px;
+        color: #e8deff;
+    }
+    .modal-date {
+        font-size: 0.88rem;
+        color: #a38cff;
+    }
+    .modal-body {
+        padding: 28px;
+        flex: 1;
+        overflow-y: auto;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        font-size: 1.05rem;
+        color: #e0d4ff;
+    }
+    .modal-attachments {
+        padding: 0 28px 20px;
+    }
+    .modal-attachments h4 {
+        font-size: 0.95rem;
+        margin-bottom: 10px;
+        color: #b39dff;
+    }
+    .modal-actions {
+        padding: 20px 28px;
+        border-top: 1px solid rgba(160,120,255,0.25);
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .modal-close {
+        position: absolute;
+        top: 18px;
+        right: 22px;
+        background: none;
+        border: none;
+        font-size: 1.8rem;
+        color: #b39dff;
+        cursor: pointer;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s;
+    }
+    .modal-close:hover {
+        background: rgba(255,255,255,0.1);
+        color: white;
+    }
+
+    /* ── INNE ── */
+    .folder-actions {
+        margin-bottom: 20px;
+    }
+    .attachment-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,0.07);
+        padding: 6px 14px;
+        border-radius: 8px;
+        margin: 4px 6px 4px 0;
+        font-size: 0.92rem;
+    }
+    .unread-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #60a5fa;
+        border-radius: 50%;
+        margin-right: 6px;
+    }
+    @media (max-width: 860px) {
+        .sidebar { width: 240px; }
+        .header { padding: 12px 20px; flex-wrap: wrap; }
+    }
+</style>
+</head>
+<body>
+<div class="paw paw1">🐾</div>
+<div class="paw paw2">🐾</div>
+
+<!-- EKRAN AUTORYZACJI -->
+<div class="auth-screen" id="authScreen">
+    <div class="auth-container">
+        <div class="logo">FurMail</div>
+        <div class="tagline">twoja bezpieczna futrzasta skrzynka 📬🐾</div>
+
+        <!-- LOGOWANIE -->
+        <div id="loginScreen">
+            <h1>Zaloguj się</h1>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Adres FurMail</label>
+                    <input type="text" id="loginEmail" placeholder="nick@furmail.io" required autocomplete="username"/>
+                </div>
+                <div class="form-group">
+                    <label for="loginPass">Hasło</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="loginPass" placeholder="••••••••" required autocomplete="current-password"/>
+                        <button type="button" class="toggle-view" id="toggleLogin">👁️</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Zaloguj się 🐾</button>
+            </form>
+            <div class="links">
+                <a href="#" id="goToRegister">Utwórz nowe konto</a> •
+                <a href="#">Zapomniałem hasła</a>
+            </div>
+        </div>
+
+        <!-- REJESTRACJA -->
+        <div id="registerScreen" style="display:none;">
+            <h1>Rejestracja</h1>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="regUsername">Login / nick futrzaka</label>
+                    <input type="text" id="regUsername" placeholder="twoj_nick" required />
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Adres e-mail</label>
+                    <input type="text" id="regEmail" placeholder="nick@furmail.io" required />
+                </div>
+                <div class="form-group">
+                    <label for="regPass">Hasło (min. 6 znaków)</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="regPass" placeholder="••••••••" required />
+                        <button type="button" class="toggle-view" id="toggleReg">👁️</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Utwórz konto 🐾</button>
+            </form>
+            <div class="links">
+                <a href="#" id="goToLogin">Mam już konto → zaloguj się</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- GŁÓWNA APLIKACJA -->
+<div class="app-wrapper" id="appWrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo" style="font-size:2.8rem; text-align:left; padding-left:8px;">FurMail</div>
+        
+        <button class="compose-btn" id="composeBtn">✏️ Nowa wiadomość</button>
+        
+        <ul class="folder-list" id="folderList">
+            <li class="folder-item active" data-folder="inbox">📥 Odebrane</li>
+            <li class="folder-item" data-folder="sent">📤 Wysłane</li>
+            <li class="folder-item" data-folder="drafts">📝 Szkice</li>
+            <li class="folder-item" data-folder="trash">🗑️ Kosz</li>
+        </ul>
+
+        <div class="admin-section">
+            <button id="adminToggleBtn" class="btn" style="display:none; background:#4f46e5;">🛡️ Panel admina</button>
+            
+            <div id="adminPanel" style="display:none; margin-top:20px; padding:22px; background:rgba(60,50,100,0.6); border-radius:16px; border:1px solid rgba(160,120,255,0.3);">
+                <h4 style="margin-bottom:16px; color:#c4b5fd;">Panel administracyjny</h4>
+                
+                <div style="display:flex; margin-bottom:18px; gap:8px;">
+                    <input type="text" id="whitelistInput" placeholder="nick do whitelisty" style="flex:1; padding:12px 16px; border-radius:12px 0 0 12px; border:1px solid #6b5b9c; background:rgba(40,30,70,0.8); color:white;">
+                    <button id="addWhitelist" class="btn" style="padding:0 24px; border-radius:0 12px 12px 0; font-size:0.95rem;">Dodaj</button>
+                </div>
+                
+                <div style="margin:14px 0 10px; font-size:0.93rem; color:#c4b5fd;">Whitelist (administratorzy):</div>
+                <ul id="whitelistList" style="list-style:none; padding:0; margin:0; max-height:180px; overflow-y:auto; background:rgba(0,0,0,0.2); border-radius:10px; padding:8px;"></ul>
+                
+                <div style="margin-top:28px; padding-top:18px; border-top:1px solid rgba(160,120,255,0.25);">
+                    <label style="display:block; margin-bottom:8px; font-size:0.95rem;">Kolor tła aplikacji:</label>
+                    <input type="color" id="bgColor" value="#0f0820" style="width:100%; height:42px; border:none; border-radius:10px; cursor:pointer;">
+                    <button id="applyEdit" class="btn" style="margin-top:12px; font-size:0.96rem;">Zastosuj kolor</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Główna treść -->
+    <main class="main-content">
+        <header class="header">
+            <div class="welcome" id="welcomeHeader">Witaj, <span id="currentUser"></span> 🦊</div>
+            
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔎 Szukaj w folderze...">
+            </div>
+            
+            <button class="logout-btn" id="logoutBtn">Wyloguj</button>
+        </header>
+
+        <div class="content-area">
+            <!-- Formularz nowej wiadomości -->
+            <form id="composeForm" class="compose-form">
+                <div class="form-group">
+                    <label for="to">Do:</label>
+                    <input type="text" id="to" placeholder="odbiorca@furmail.io" required />
+                </div>
+                <div class="form-group">
+                    <label for="subject">Temat:</label>
+                    <input type="text" id="subject" placeholder="Temat wiadomości" required />
+                </div>
+                <div class="form-group">
+                    <label for="body">Treść wiadomości:</label>
+                    <textarea id="body" rows="9" placeholder="Napisz coś miłego... 🐾" required></textarea>
+                </div>
+                
+                <!-- Załączniki -->
+                <div class="form-group">
+                    <label>Załączniki</label>
+                    <button type="button" id="addAttachmentBtn" class="btn" style="background:#6b5b9c; width:auto; padding:10px 18px; margin-bottom:10px;">📎 Dodaj załącznik</button>
+                    <div id="attachmentsList" style="min-height:42px;"></div>
+                </div>
+                
+                <div style="display:flex; gap:14px; margin-top:12px;">
+                    <button type="submit" class="btn">Wyślij 🐾</button>
+                    <button type="button" id="saveDraftBtn" class="btn" style="background:#4c1d95;">Zapisz jako szkic</button>
+                </div>
+            </form>
+
+            <!-- Akcje folderu -->
+            <div id="folderActions" class="folder-actions"></div>
+
+            <!-- Lista wiadomości -->
+            <ul class="message-list" id="messageList"></ul>
+            
+            <!-- Stan pusty -->
+            <div id="emptyState" class="empty-state">
+                <div class="big-paw">🐾</div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- MODAL PODGLĄDU WIADOMOŚCI -->
+<div id="messageModal">
+    <div class="modal-content">
+        <button class="modal-close" id="modalClose">✕</button>
+        
+        <div class="modal-header">
+            <div>
+                <div class="modal-from" id="modalFrom"></div>
+                <div class="modal-subject" id="modalSubject"></div>
+                <div class="modal-date" id="modalDate"></div>
+            </div>
+            <div id="modalStar" style="font-size:2rem; cursor:pointer; padding:8px;">☆</div>
+        </div>
+        
+        <div class="modal-body" id="modalBody"></div>
+        
+        <div class="modal-attachments" id="modalAttachmentsContainer" style="display:none;">
+            <h4>📎 Załączniki</h4>
+            <div id="modalAttachments"></div>
+        </div>
+        
+        <div class="modal-actions">
+            <button id="replyBtn" class="btn" style="flex:1; max-width:180px;">↩️ Odpowiedz</button>
+            <button id="forwardBtn" class="btn" style="flex:1; max-width:180px; background:#7c3aed;">➡️ Przekaż dalej</button>
+            <button id="modalDeleteBtn" class="btn" style="flex:1; max-width:180px; background:#991b1b;">🗑️ Usuń</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ========================
+// ZMIENNE GLOBALNE
+// ========================
+let currentUsername = '';
+let currentFolder = 'inbox';
+let searchQuery = '';
+let currentAttachments = [];
+let currentMsgId = null;
+
+// ========================
+// POMOCNICZE FUNKCJE STORAGE
+// ========================
+function getUsers() {
+    return JSON.parse(localStorage.getItem('furmail_users') || '[]');
+}
+function saveUsers(users) {
+    localStorage.setItem('furmail_users', JSON.stringify(users));
+}
+function getMessages(folder) {
+    if (!currentUsername) return [];
+    return JSON.parse(localStorage.getItem(`furmail_${currentUsername}_${folder}`) || '[]');
+}
+function saveMessages(folder, messages) {
+    if (!currentUsername) return;
+    localStorage.setItem(`furmail_${currentUsername}_${folder}`, JSON.stringify(messages));
+}
+function getWhitelist() {
+    return JSON.parse(localStorage.getItem('furmail_whitelist') || '[]');
+}
+function saveWhitelist(w) {
+    localStorage.setItem('furmail_whitelist', JSON.stringify(w));
+}
+
+// ========================
+// POMOCNICZE FUNKCJE
+// ========================
+function getUsernameFromAddress(addr) {
+    if (!addr) return null;
+    const trimmed = addr.trim().toLowerCase();
+    const users = getUsers();
+    const user = users.find(u => 
+        u.email.toLowerCase() === trimmed || 
+        (u.username + '@furmail.io').toLowerCase() === trimmed
+    );
+    return user ? user.username : null;
+}
+
+function formatTimestamp(ts) {
+    if (!ts) return '—';
+    const date = new Date(ts);
+    const now = new Date();
+    const isToday = date.toDateString() === now.toDateString();
+    
+    const time = date.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+    
+    if (isToday) return `dzisiaj ${time}`;
+    
+    return date.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }) + ` ${time}`;
+}
+
+function generateId() {
+    return Date.now() + Math.floor(Math.random() * 1000);
+}
+
+// ========================
+// RENDEROWANIE LISTY WIADOMOŚCI
+// ========================
+function renderMessageList() {
+    const list = document.getElementById('messageList');
+    const empty = document.getElementById('emptyState');
+    list.innerHTML = '';
+    empty.textContent = '';
+
+    let originalMsgs = getMessages(currentFolder);
+    let filteredMsgs = originalMsgs;
+
+    if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        filteredMsgs = originalMsgs.filter(msg => 
+            (msg.subject || '').toLowerCase().includes(q) ||
+            (msg.body || '').toLowerCase().includes(q) ||
+            (msg.from || '').toLowerCase().includes(q) ||
+            (msg.to || '').toLowerCase().includes(q)
+        );
+    }
+
+    if (filteredMsgs.length === 0) {
+        empty.textContent = currentFolder === 'trash' 
+            ? 'Kosz jest pusty... 🗑️' 
+            : (searchQuery ? 'Brak wyników wyszukiwania 😿' : 'Brak wiadomości w tym folderze... 😺');
+        return;
+    }
+
+    filteredMsgs.forEach(msg => {
+        const li = document.createElement('li');
+        li.className = `message-item ${(!msg.read && (currentFolder === 'inbox' || currentFolder === 'trash')) ? 'unread' : ''}`;
+        li.dataset.id = msg.id;
+
+        const who = currentFolder === 'inbox' || currentFolder === 'trash' 
+            ? msg.from 
+            : (currentFolder === 'sent' ? `Do: ${msg.to}` : 'Szkic');
+
+        const starSymbol = msg.starred ? '⭐' : '☆';
+
+        li.innerHTML = `
+            <div class="message-header">
+                <div class="message-sender">${who}</div>
+                <span class="star-icon" data-id="${msg.id}">${starSymbol}</span>
+            </div>
+            <div class="message-subject">${msg.subject || '(bez tematu)'}</div>
+            <div class="message-preview">${(msg.body || '').substring(0, 85)}${(msg.body || '').length > 85 ? '...' : ''}</div>
+            <div class="message-meta">
+                ${formatTimestamp(msg.timestamp)}
+                ${msg.attachments && msg.attachments.length ? ' 📎' : ''}
+            </div>
+            <span class="delete-icon" data-id="${msg.id}">🗑️</span>
+        `;
+
+        list.appendChild(li);
+    });
+}
+
+// ========================
+// ŁADOWANIE FOLDERU
+// ========================
+function loadFolder(folder) {
+    currentFolder = folder;
+    
+    // aktywne foldery
+    document.querySelectorAll('.folder-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.folder === folder);
+    });
+
+    // reset wyszukiwania
+    searchQuery = '';
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) searchInput.value = '';
+
+    // akcje folderu
+    const actions = document.getElementById('folderActions');
+    actions.innerHTML = '';
+    
+    if (folder === 'trash') {
+        const emptyBtn = document.createElement('button');
+        emptyBtn.className = 'btn';
+        emptyBtn.style.background = '#991b1b';
+        emptyBtn.style.padding = '10px 24px';
+        emptyBtn.textContent = '🗑️ Opróżnij kosz';
+        emptyBtn.onclick = emptyTrash;
+        actions.appendChild(emptyBtn);
+    }
+
+    renderMessageList();
+}
+
+// ========================
+// PUSTY KOSZ
+// ========================
+function emptyTrash() {
+    if (!confirm('Na pewno chcesz trwale opróżnić kosz? Tej operacji nie da się cofnąć!')) return;
+    saveMessages('trash', []);
+    loadFolder('trash');
+}
+
+// ========================
+// OTWÓRZ PODGLĄD WIADOMOŚCI
+// ========================
+function openMessageViewer(msgId) {
+    const msgs = getMessages(currentFolder);
+    const msg = msgs.find(m => m.id == msgId);
+    if (!msg) return;
+
+    currentMsgId = msgId;
+
+    // wypełniamy modal
+    document.getElementById('modalFrom').textContent = msg.from || `Do: ${msg.to || '—'}`;
+    document.getElementById('modalSubject').textContent = msg.subject || '(bez tematu)';
+    document.getElementById('modalDate').textContent = formatTimestamp(msg.timestamp);
+    document.getElementById('modalBody').textContent = msg.body || '';
+
+    // gwiazdka
+    const modalStar = document.getElementById('modalStar');
+    modalStar.textContent = msg.starred ? '⭐' : '☆';
+
+    // załączniki
+    const attContainer = document.getElementById('modalAttachmentsContainer');
+    const attList = document.getElementById('modalAttachments');
+    attList.innerHTML = '';
+    
+    if (msg.attachments && msg.attachments.length > 0) {
+        attContainer.style.display = 'block';
+        msg.attachments.forEach(att => {
+            const div = document.createElement('div');
+            div.className = 'attachment-item';
+            div.innerHTML = `📎 ${att}`;
+            attList.appendChild(div);
+        });
+    } else {
+        attContainer.style.display = 'none';
+    }
+
+    // oznacz jako przeczytane
+    if ((currentFolder === 'inbox' || currentFolder === 'trash') && !msg.read) {
+        markAsRead(msgId);
+    }
+
+    document.getElementById('messageModal').style.display = 'flex';
+}
+
+// ========================
+// OZNACZ JAKO PRZECZYTANE
+// ========================
+function markAsRead(msgId) {
+    let msgs = getMessages(currentFolder);
+    const idx = msgs.findIndex(m => m.id == msgId);
+    if (idx === -1) return;
+    
+    msgs[idx].read = true;
+    saveMessages(currentFolder, msgs);
+    renderMessageList();
+}
+
+// ========================
+// PRZEŁĄCZ GWIAZDKĘ
+// ========================
+function toggleStar(msgId) {
+    let msgs = getMessages(currentFolder);
+    const idx = msgs.findIndex(m => m.id == msgId);
+    if (idx === -1) return;
+    
+    msgs[idx].starred = !msgs[idx].starred;
+    saveMessages(currentFolder, msgs);
+    renderMessageList();
+}
+
+// ========================
+// ŁADOWANIE SZKICU DO FORMULARZA
+// ========================
+function loadDraftToCompose(msgId) {
+    let drafts = getMessages('drafts');
+    const idx = drafts.findIndex(m => m.id == msgId);
+    if (idx === -1) return;
+    
+    const draft = drafts[idx];
+    
+    document.getElementById('to').value = draft.to || '';
+    document.getElementById('subject').value = draft.subject || '';
+    document.getElementById('body').value = draft.body || '';
+    
+    currentAttachments = draft.attachments ? [...draft.attachments] : [];
+    renderAttachments();
+    
+    document.getElementById('composeForm').style.display = 'block';
+}
+
+// ========================
+// RENDER ZAŁĄCZNIKÓW W COMPOSE
+// ========================
+function renderAttachments() {
+    const container = document.getElementById('attachmentsList');
+    container.innerHTML = '';
+    
+    currentAttachments.forEach((name, i) => {
+        const div = document.createElement('div');
+        div.className = 'attachment-item';
+        div.style.marginBottom = '6px';
+        div.innerHTML = `
+            📎 ${name}
+            <button type="button" class="remove-att" data-index="${i}" style="margin-left:auto; background:none; border:none; color:#ff6666; font-size:1.1rem; cursor:pointer;">✕</button>
+        `;
+        container.appendChild(div);
+    });
+}
+
+// ========================
+// ZAPISYWANIE DO INBOX INNEGO UŻYTKOWNIKA
+// ========================
+function saveToOtherInbox(receiverUsername, message) {
+    if (!receiverUsername) return;
+    let inbox = JSON.parse(localStorage.getItem(`furmail_${receiverUsername}_inbox`) || '[]');
+    inbox.unshift(message);
+    localStorage.setItem(`furmail_${receiverUsername}_inbox`, JSON.stringify(inbox));
+}
+
+// ========================
+// WYSYŁANIE WIADOMOŚCI
+// ========================
+document.getElementById('composeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const to = document.getElementById('to').value.trim();
+    const subject = document.getElementById('subject').value.trim();
+    const body = document.getElementById('body').value.trim();
+    
+    if (!to || !subject || !body) {
+        alert('Wypełnij wszystkie pola! 🐾');
+        return;
+    }
+    
+    const senderEmail = currentUsername + '@furmail.io';
+    const receiverUsername = getUsernameFromAddress(to);
+    
+    const baseMsg = {
+        id: generateId(),
+        subject: subject,
+        body: body,
+        timestamp: Date.now(),
+        starred: false,
+        attachments: [...currentAttachments]
+    };
+    
+    // ZAPIS DO WYSŁANYCH (nadawca)
+    let sent = getMessages('sent');
+    sent.unshift({
+        ...baseMsg,
+        to: to,
+        from: senderEmail
+    });
+    saveMessages('sent', sent);
+    
+    // ZAPIS DO INBOX ODBIORCY (jeśli istnieje)
+    if (receiverUsername) {
+        const inboxMsg = {
+            ...baseMsg,
+            from: senderEmail,
+            read: false
+        };
+        saveToOtherInbox(receiverUsername, inboxMsg);
+    } else {
+        alert('Odbiorca nie istnieje w systemie – wiadomość zapisana tylko w "Wysłane".');
+    }
+    
+    alert('Wiadomość wysłana pomyślnie! 📬🐾');
+    
+    // reset
+    this.reset();
+    currentAttachments = [];
+    renderAttachments();
+    document.getElementById('composeForm').style.display = 'none';
+    loadFolder(currentFolder);
+});
+
+// ========================
+// ZAPIS SZKICU
+// ========================
+document.getElementById('saveDraftBtn').addEventListener('click', () => {
+    const to = document.getElementById('to').value.trim();
+    const subject = document.getElementById('subject').value.trim();
+    const body = document.getElementById('body').value.trim();
+    
+    if (!subject && !body) {
+        alert('Nie ma nic do zapisania!');
+        return;
+    }
+    
+    let drafts = getMessages('drafts');
+    drafts.unshift({
+        id: generateId(),
+        to: to,
+        subject: subject,
+        body: body,
+        timestamp: Date.now(),
+        attachments: [...currentAttachments]
+    });
+    saveMessages('drafts', drafts);
+    
+    alert('Szkic zapisany! 📝');
+    document.getElementById('composeForm').reset();
+    currentAttachments = [];
+    renderAttachments();
+    document.getElementById('composeForm').style.display = 'none';
+    loadFolder(currentFolder);
+});
+
+// ========================
+// PRZYCISKI W MODALU
+// ========================
+function closeModal() {
+    document.getElementById('messageModal').style.display = 'none';
+    currentMsgId = null;
+}
+
+// Reply
+document.getElementById('replyBtn').addEventListener('click', () => {
+    if (!currentMsgId) return;
+    const msgs = getMessages(currentFolder);
+    const msg = msgs.find(m => m.id == currentMsgId);
+    if (!msg) return;
+    
+    closeModal();
+    
+    const compose = document.getElementById('composeForm');
+    compose.style.display = 'block';
+    
+    let replyTo = (currentFolder === 'inbox' || currentFolder === 'trash') ? msg.from : msg.to || '';
+    
+    document.getElementById('to').value = replyTo;
+    document.getElementById('subject').value = 'Re: ' + (msg.subject || '');
+    document.getElementById('body').value = `\n\n--- Oryginalna wiadomość ---\nOd: ${msg.from || msg.to}\nData: ${formatTimestamp(msg.timestamp)}\n\n${msg.body || ''}`;
+    
+    currentAttachments = [];
+    renderAttachments();
+});
+
+// Forward
+document.getElementById('forwardBtn').addEventListener('click', () => {
+    if (!currentMsgId) return;
+    const msgs = getMessages(currentFolder);
+    const msg = msgs.find(m => m.id == currentMsgId);
+    if (!msg) return;
+    
+    closeModal();
+    
+    const compose = document.getElementById('composeForm');
+    compose.style.display = 'block';
+    
+    document.getElementById('to').value = '';
+    document.getElementById('subject').value = 'Fwd: ' + (msg.subject || '');
+    document.getElementById('body').value = `\n\n--- Przekazana wiadomość ---\nOd: ${msg.from || msg.to}\nData: ${formatTimestamp(msg.timestamp)}\nTemat: ${msg.subject || ''}\n\n${msg.body || ''}`;
+    
+    currentAttachments = msg.attachments ? [...msg.attachments] : [];
+    renderAttachments();
+});
+
+// Usuń z modalu
+document.getElementById('modalDeleteBtn').addEventListener('click', () => {
+    if (!currentMsgId || !confirm('Na pewno usunąć tę wiadomość?')) return;
+    
+    let msgs = getMessages(currentFolder);
+    const idx = msgs.findIndex(m => m.id == currentMsgId);
+    if (idx === -1) return;
+    
+    const deleted = msgs.splice(idx, 1)[0];
+    saveMessages(currentFolder, msgs);
+    
+    if (currentFolder !== 'trash') {
+        let trash = getMessages('trash');
+        trash.unshift(deleted);
+        saveMessages('trash', trash);
+    }
+    
+    closeModal();
+    loadFolder(currentFolder);
+});
+
+// ========================
+// INICJALIZACJA
+// ========================
+function showMainApp(username) {
+    currentUsername = username;
+    
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('appWrapper').style.display = 'flex';
+    document.getElementById('currentUser').textContent = username;
+    
+    // powitalna wiadomość jeśli folder pusty
+    if (getMessages('inbox').length === 0) {
+        const welcome = {
+            id: generateId(),
+            from: "system@furmail.io",
+            subject: "Witaj w FurMail! 🐾",
+            body: `Cześć ${username}!\n\nDziękujemy za dołączenie do największej futrzastej skrzynki pocztowej na świecie!\n\nMożesz już wysyłać wiadomości do innych futrzaków.\n\nMiłego używania!\n\nZespół FurMail`,
+            timestamp: Date.now(),
+            read: false,
+            starred: false,
+            attachments: []
+        };
+        saveMessages('inbox', [welcome]);
+    }
+    
+    checkAdmin();
+    loadFolder('inbox');
+}
+
+function checkAdmin() {
+    const users = getUsers();
+    const currentUserObj = users.find(u => u.username === currentUsername);
+    const email = currentUserObj ? currentUserObj.email : '';
+    
+    const whitelist = getWhitelist();
+    const isAdmin = whitelist.includes(currentUsername) || email === 'foxyslut.bottom.93@proton.me';
+    
+    const adminBtn = document.getElementById('adminToggleBtn');
+    if (adminBtn) adminBtn.style.display = isAdmin ? 'block' : 'none';
+    
+    if (isAdmin) {
+        loadWhitelist();
+    }
+}
+
+function loadWhitelist() {
+    const wl = getWhitelist();
+    const ul = document.getElementById('whitelistList');
+    ul.innerHTML = '';
+    wl.forEach(name => {
+        const li = document.createElement('li');
+        li.textContent = `• ${name}`;
+        li.style.padding = '6px 12px';
+        ul.appendChild(li);
+    });
+}
+
+// ========================
+// EVENT LISTENERS
+// ========================
+document.addEventListener('DOMContentLoaded', () => {
+    // przełączanie ekranów logowania/rejestracji
+    document.getElementById('goToRegister').addEventListener('click', e => {
+        e.preventDefault();
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('registerScreen').style.display = 'block';
+    });
+    document.getElementById('goToLogin').addEventListener('click', e => {
+        e.preventDefault();
+        document.getElementById('registerScreen').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'block';
+    });
+
+    // toggle hasła
+    function setupPasswordToggle(inputId, btnId) {
+        const input = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        if (!input || !btn) return;
+        btn.addEventListener('click', () => {
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                btn.textContent = '👁️';
+            }
+        });
+    }
+    setupPasswordToggle('loginPass', 'toggleLogin');
+    setupPasswordToggle('regPass', 'toggleReg');
+
+    // rejestracja
+    document.getElementById('registerForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const username = document.getElementById('regUsername').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const pass = document.getElementById('regPass').value;
+        
+        if (pass.length < 6) {
+            alert('Hasło musi mieć minimum 6 znaków!');
+            return;
+        }
+        
+        let users = getUsers();
+        if (users.some(u => u.email === email || u.username === username)) {
+            alert('Ten nick lub e-mail jest już zajęty!');
+            return;
+        }
+        
+        users.push({ username, email, pass });
+        saveUsers(users);
+        
+        alert('Konto utworzone pomyślnie! Możesz się teraz zalogować 🐾');
+        document.getElementById('goToLogin').click();
+    });
+
+    // logowanie
+    document.getElementById('loginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const pass = document.getElementById('loginPass').value;
+        
+        const users = getUsers();
+        const user = users.find(u => u.email === email && u.pass === pass);
+        
+        if (!user) {
+            alert('Nieprawidłowy adres e-mail lub hasło 😿');
+            return;
+        }
+        
+        localStorage.setItem('furmail_current_user', user.username);
+        showMainApp(user.username);
+    });
+
+    // wylogowanie
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        if (confirm('Na pewno chcesz się wylogować?')) {
+            localStorage.removeItem('furmail_current_user');
+            location.reload();
+        }
+    });
+
+    // nowa wiadomość
+    document.getElementById('composeBtn').addEventListener('click', () => {
+        const form = document.getElementById('composeForm');
+        const isVisible = form.style.display === 'block';
+        form.style.display = isVisible ? 'none' : 'block';
+        
+        if (!isVisible) {
+            // reset przy otwarciu
+            form.reset();
+            currentAttachments = [];
+            renderAttachments();
+        }
+    });
+
+    // dodaj załącznik
+    document.getElementById('addAttachmentBtn').addEventListener('click', () => {
+        let name = prompt('Podaj nazwę załącznika (np. foto.png):', 'przygoda.png');
+        if (name && name.trim()) {
+            currentAttachments.push(name.trim());
+            renderAttachments();
+        }
+    });
+
+    // usuwanie załącznika z compose
+    document.addEventListener('click', e => {
+        if (e.target.classList.contains('remove-att')) {
+            const i = parseInt(e.target.dataset.index);
+            if (!isNaN(i)) {
+                currentAttachments.splice(i, 1);
+                renderAttachments();
+            }
+        }
+    });
+
+    // kliknięcia na liście wiadomości (delegacja)
+    const messageList = document.getElementById('messageList');
+    messageList.addEventListener('click', e => {
+        const id = e.target.dataset.id;
+        
+        // gwiazda
+        if (e.target.classList.contains('star-icon')) {
+            e.stopImmediatePropagation();
+            if (id) toggleStar(id);
+            return;
+        }
+        
+        // kosz
+        if (e.target.classList.contains('delete-icon')) {
+            e.stopImmediatePropagation();
+            if (!id || !confirm('Na pewno usunąć tę wiadomość?')) return;
+            
+            let msgs = getMessages(currentFolder);
+            const idx = msgs.findIndex(m => m.id == id);
+            if (idx === -1) return;
+            
+            const deleted = msgs.splice(idx, 1)[0];
+            saveMessages(currentFolder, msgs);
+            
+            if (currentFolder !== 'trash') {
+                let trash = getMessages('trash');
+                trash.unshift(deleted);
+                saveMessages('trash', trash);
+            }
+            
+            renderMessageList();
+            return;
+        }
+        
+        // otwórz wiadomość / szkic
+        const li = e.target.closest('.message-item');
+        if (li && li.dataset.id) {
+            const msgId = li.dataset.id;
+            if (currentFolder === 'drafts') {
+                loadDraftToCompose(msgId);
+            } else {
+                openMessageViewer(msgId);
+            }
+        }
+    });
+
+    // wyszukiwanie
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value.trim();
+        renderMessageList();
+    });
+
+    // foldery
+    document.querySelectorAll('.folder-item').forEach(item => {
+        item.addEventListener('click', () => {
+            loadFolder(item.dataset.folder);
+        });
+    });
+
+    // panel admina
+    const adminBtn = document.getElementById('adminToggleBtn');
+    const adminPanel = document.getElementById('adminPanel');
+    
+    if (adminBtn) {
+        adminBtn.addEventListener('click', () => {
+            const isVisible = adminPanel.style.display !== 'none';
+            adminPanel.style.display = isVisible ? 'none' : 'block';
+            adminBtn.textContent = isVisible ? '🛡️ Panel admina' : 'Zamknij panel 🛡️';
+        });
+    }
+    
+    document.getElementById('addWhitelist').addEventListener('click', () => {
+        const nick = document.getElementById('whitelistInput').value.trim();
+        if (!nick) return;
+        
+        let wl = getWhitelist();
+        if (wl.includes(nick)) {
+            alert('Ten nick jest już na liście!');
+            return;
+        }
+        
+        wl.push(nick);
+        saveWhitelist(wl);
+        loadWhitelist();
+        document.getElementById('whitelistInput').value = '';
+        alert(`${nick} dodany do whitelisty!`);
+    });
+    
+    document.getElementById('applyEdit').addEventListener('click', () => {
+        const newColor = document.getElementById('bgColor').value;
+        document.body.style.background = `linear-gradient(135deg, ${newColor}, #1a1338)`;
+    });
+
+    // modal close
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('messageModal').addEventListener('click', e => {
+        if (e.target.id === 'messageModal') closeModal();
+    });
+    
+    // ESC
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            const modal = document.getElementById('messageModal');
+            if (modal.style.display === 'flex') closeModal();
+        }
+    });
+
+    // AUTO-LOGIN
+    const savedUser = localStorage.getItem('furmail_current_user');
+    if (savedUser) {
+        const users = getUsers();
+        if (users.some(u => u.username === savedUser)) {
+            showMainApp(savedUser);
+        } else {
+            localStorage.removeItem('furmail_current_user');
+        }
+    } else {
+        // pokaż ekran logowania
+        document.getElementById('authScreen').style.display = 'flex';
+    }
+});
+</script>
+</body>
+</html>
